@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Maha ERP Mobile</title>
+<style>
+  :root {
+    --pri: #0f766e;
+    --pri-d: #115e59;
+    --pri-l: #e6f4f1;
+    --indigo: #4338ca;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --mut: #64748b;
+    --bdr: #e2e8f0;
+    --grn: #059669;
+    --red: #dc2626;
+    --amb: #d97706;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Devanagari', sans-serif;
+    background: var(--bg); color: var(--ink);
+    overscroll-behavior-y: contain;
+  }
+
+  /* === NATIVE ANDROID APP BAR === */
+  .appbar {
+    position: sticky; top: 0; z-index: 100;
+    background: linear-gradient(135deg, #0b192c 0%, #0f766e 100%);
+    color: #fff; padding: 12px 14px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    box-shadow: 0 3px 12px rgba(15,23,42,0.16);
+  }
+  .ab-comp {
+    display: flex; align-items: center; gap: 9px; min-width: 0; cursor: pointer;
+    background: rgba(255,255,255,0.12); padding: 6px 11px 6px 8px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .ab-logo {
+    width: 28px; height: 28px; border-radius: 50%; background: #fff; color: var(--pri);
+    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; flex: none;
+  }
+  .ab-name { font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 155px; }
+  .ab-acts { display: flex; align-items: center; gap: 6px; }
+  .ab-btn {
+    height: 34px; min-width: 34px; padding: 0 10px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.24); background: rgba(255,255,255,0.14);
+    color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .ab-btn:active { transform: scale(0.95); }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+  .sync-dot.busy { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; animation: pulse 0.8s infinite; }
+  .sync-dot.err { background: #f87171; box-shadow: 0 0 8px #f87171; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+  /* === SCROLLABLE MAIN VIEW === */
+  .main { padding: 12px 12px calc(92px + var(--safe-b)); max-width: 680px; margin: 0 auto; }
+  .tab-view { display: none; animation: fadeIn .18s ease; }
+  .tab-view.active { display: block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
+
+  /* === HERO CARD (ANDROID MATERIAL 3) === */
+  .hero {
+    background: linear-gradient(135deg, #0b192c 0%, #102a43 52%, #0f766e 100%);
+    color: #fff; border-radius: 18px; padding: 16px; margin-bottom: 12px;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .hero-lbl { font-size: 11px; color: #cbd5e1; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+  .hero-val { font-size: 26px; font-weight: 900; margin: 2px 0 0; letter-spacing: -0.5px; }
+  .hero-pill {
+    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.2);
+    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #a7f3d0;
+  }
+  .hero-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .hero-mini {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 12px; padding: 9px 10px;
+  }
+  .hero-mini small { display: block; font-size: 10px; color: #cbd5e1; font-weight: 600; }
+  .hero-mini b { display: block; font-size: 14px; font-weight: 800; color: #fff; margin-top: 2px; }
+
+  /* === QUICK ACTION ICON GRID === */
+  .card {
+    background: var(--card); border: 1px solid var(--bdr); border-radius: 16px;
+    padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  .sec-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .sec-hd h3 { margin: 0; font-size: 14px; font-weight: 800; color: var(--ink); }
+  .sec-hd a { font-size: 12px; font-weight: 700; color: var(--pri); text-decoration: none; cursor: pointer; }
+  .qa-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; }
+  .qa-btn {
+    background: none; border: none; padding: 4px 2px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+  }
+  .qa-btn:active { transform: scale(0.93); }
+  .qa-ico {
+    width: 46px; height: 46px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .qa-lbl { font-size: 11px; font-weight: 700; color: #1e293b; text-align: center; line-height: 1.2; }
+
+  /* === METRIC PILLS === */
+  .kpi2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+  .kpi-box {
+    background: #fff; border: 1px solid var(--bdr); border-left: 4px solid var(--pri);
+    border-radius: 13px; padding: 11px 12px;
+  }
+  .kpi-box.red { border-left-color: var(--red); }
+  .kpi-box.grn { border-left-color: var(--grn); }
+  .kpi-box.ind { border-left-color: var(--indigo); }
+  .kpi-box.amb { border-left-color: var(--amb); }
+  .kpi-box small { display: block; font-size: 11px; color: var(--mut); font-weight: 700; }
+  .kpi-box b { display: block; font-size: 17px; font-weight: 900; color: var(--ink); margin-top: 2px; }
+  .kpi-box span { display: block; font-size: 10.5px; color: var(--mut); margin-top: 2px; }
+
+  /* === SEARCH & SEGMENTED TABS === */
+  .search-box {
+    display: flex; align-items: center; gap: 8px;
+    background: #fff; border: 1.5px solid #cbd5e1; border-radius: 12px;
+    padding: 9px 12px; margin-bottom: 10px;
+  }
+  .search-box input {
+    border: none; outline: none; width: 100%; font-size: 13.5px; color: var(--ink); background: transparent;
+  }
+  .seg {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .seg::-webkit-scrollbar { display: none; }
+  .seg button {
+    flex: none; padding: 7px 13px; border-radius: 999px; border: 1px solid #cbd5e1;
+    background: #fff; color: #334155; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .seg button.active { background: var(--pri); color: #fff; border-color: var(--pri); }
+
+  /* === LIST ITEM CARDS === */
+  .list-item {
+    background: #fff; border: 1px solid var(--bdr); border-radius: 14px;
+    padding: 12px 13px; margin-bottom: 9px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.03);
+  }
+  .li-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .li-title { font-size: 14px; font-weight: 800; color: var(--ink); }
+  .li-sub { font-size: 11.5px; color: var(--mut); margin-top: 2px; }
+  .li-amt { font-size: 15.5px; font-weight: 900; text-align: right; color: var(--ink); }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 10px; font-weight: 800; margin-top: 3px;
+  }
+  .badge.grn { background: #dcfce7; color: #166534; }
+  .badge.red { background: #fee2e2; color: #991b1b; }
+  .badge.blu { background: #dbeafe; color: #1e40af; }
+  .badge.amb { background: #fef3c7; color: #92400e; }
+  .li-acts {
+    display: flex; gap: 6px; margin-top: 9px; padding-top: 8px;
+    border-top: 1px dashed #e2e8f0; flex-wrap: wrap;
+  }
+  .chip-btn {
+    padding: 5px 10px; border-radius: 8px; border: 1px solid #cbd5e1;
+    background: #f8fafc; color: #1e293b; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .chip-btn.wa { background: #ecfdf5; border-color: #86efac; color: #15803d; }
+  .chip-btn.pri { background: var(--pri-l); border-color: #99f6e4; color: var(--pri-d); }
+  .chip-btn.del { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+
+  /* === MORE MENU LIST === */
+  .menu-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 13px 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer;
+  }
+  .menu-row:last-child { border-bottom: none; }
+  .menu-row:active { background: #f8fafc; }
+  .mr-l { display: flex; align-items: center; gap: 11px; }
+  .mr-ico {
+    width: 38px; height: 38px; border-radius: 11px; background: var(--pri-l); color: var(--pri);
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .mr-t { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+  .mr-s { font-size: 11px; color: var(--mut); }
+
+  /* === FLOATING ACTION BUTTON (+) === */
+  .fab {
+    position: fixed; right: 16px; bottom: calc(74px + var(--safe-b)); z-index: 110;
+    width: 56px; height: 56px; border-radius: 16px; border: none;
+    background: linear-gradient(135deg, #0f766e, #0284c7); color: #fff;
+    font-size: 28px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 8px 22px rgba(15, 118, 110, 0.42);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .fab:active { transform: scale(0.92); }
+
+  /* === MATERIAL 3 BOTTOM NAVIGATION === */
+  .bnav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 120;
+    background: #ffffff; border-top: 1px solid #e2e8f0;
+    padding: 6px 4px calc(6px + var(--safe-b));
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.07);
+  }
+  .bnav button {
+    background: none; border: none; cursor: pointer; padding: 3px 0;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    color: #64748b; font-size: 10.5px; font-weight: 700;
+  }
+  .bnav button .bi {
+    width: 48px; height: 28px; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center; font-size: 17px;
+    transition: background .18s ease;
+  }
+  .bnav button.active { color: var(--pri); }
+  .bnav button.active .bi { background: var(--pri-l); }
+
+  /* === ANDROID BOTTOM SHEET MODAL === */
+  .sheet-ov {
+    position: fixed; inset: 0; z-index: 300; background: rgba(15,23,42,0.52);
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .sheet-ov.show { display: flex; }
+  .sheet {
+    width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto;
+    background: #fff; border-radius: 22px 22px 0 0; padding: 14px 16px calc(22px + var(--safe-b));
+    animation: slideUp .2s ease;
+  }
+  @keyframes slideUp { from{transform:translateY(40px);opacity:.6} to{transform:none;opacity:1} }
+  .sheet-bar { width: 42px; height: 4px; background: #cbd5e1; border-radius: 99px; margin: 0 auto 12px; }
+  .sheet-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .sheet-hd h3 { margin: 0; font-size: 16px; font-weight: 800; }
+  .sheet-x { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+
+  /* === FORM CONTROLS === */
+  .fld { margin-bottom: 10px; }
+  .fld label { display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+  .fld input, .fld select, .fld textarea {
+    width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px;
+    font-size: 14px; color: var(--ink); background: #fff; outline: none;
+  }
+  .fld input:focus, .fld select:focus { border-color: var(--pri); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn-full {
+    width: 100%; padding: 12px; border: none; border-radius: 12px;
+    background: var(--pri); color: #fff; font-size: 14.5px; font-weight: 800; cursor: pointer;
+  }
+  .btn-full:active { background: var(--pri-d); }
+  .line-row {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 9px; margin-bottom: 8px;
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(82px + var(--safe-b)); transform: translateX(-50%);
+    z-index: 999; background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 700; display: none; white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+  }
+  .empty { text-align: center; padding: 34px 16px; color: var(--mut); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="ab-comp" onclick="openCompanySheet()">
+    <div class="ab-logo" id="abLogo">M</div>
+    <div class="ab-name" id="abName">Maha Industries</div>
+    <span style="font-size:11px;opacity:.85">▾</span>
+  </div>
+  <div class="ab-acts">
+    <button type="button" class="ab-btn" onclick="syncNow(true)" title="Google Drive Sync">
+      <span class="sync-dot" id="syncDot"></span>
+      <span id="syncTxt">Sync</span>
+    </button>
+    <button type="button" class="ab-btn" onclick="openQuickNewSheet()">＋</button>
+  </div>
+</header>
+
+<main class="main">
+  <!-- 1. HOME TAB -->
+  <section id="tab-home" class="tab-view active">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-lbl">कुल बिक्री (Total Sales)</div>
+          <div class="hero-val" id="hTotalSale">₹0</div>
+        </div>
+        <div class="hero-pill" id="hMarginPill">Margin 0.0%</div>
+      </div>
+      <div class="hero-grid">
+        <div class="hero-mini"><small>आज की बिक्री</small><b id="hTodaySale">₹0</b></div>
+        <div class="hero-mini"><small>कुल खरीद</small><b id="hTotalPur">₹0</b></div>
+        <div class="hero-mini"><small>शुद्ध लाभ</small><b id="hNetProfit">₹0</b></div>
+      </div>
+    </div>
+
+    <div class="kpi2">
+      <div class="kpi-box grn" onclick="switchTab('parties','customers')">
+        <small>लेना बाकी (Receivable)</small>
+        <b id="hRec">₹0</b>
+        <span id="hRecSub">0 Customers</span>
+      </div>
+      <div class="kpi-box red" onclick="switchTab('parties','suppliers')">
+        <small>देना बाकी (Payable)</small>
+        <b id="hPay">₹0</b>
+        <span id="hPaySub">0 Suppliers</span>
+      </div>
+      <div class="kpi-box ind" onclick="switchTab('stock')">
+        <small>स्टॉक वैल्यू (Stock)</small>
+        <b id="hStockVal">₹0</b>
+        <span id="hLowStock">0 Low Stock</span>
+      </div>
+      <div class="kpi-box amb" onclick="switchTab('bills','expenses')">
+        <small>कुल खर्च (Expenses)</small>
+        <b id="hExp">₹0</b>
+        <span id="hSyncTime">PC ↔ Phone Live</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-hd"><h3>⚡ तुरंत एंट्री करें (Quick Actions)</h3></div>
+      <div class="qa-grid">
+        <button class="qa-btn" onclick="openBillSheet('sale')"><div class="qa-ico" style="background:#e6f4f1;color:#0f766e">🧾</div><div class="qa-lbl">Sale Bill</div></button>
+        <button class="qa-btn" onclick="openBillSheet('purchase')"><div class="qa-ico" style="background:#eef2ff;color:#4338ca">📥</div><div class="qa-lbl">Purchase</div></button>
+        <button class="qa-btn" onclick="openCashSheet('receipt')"><div class="qa-ico" style="background:#dcfce7;color:#15803d">💰</div><div class="qa-lbl">Receipt</div></button>
+        <button class="qa-btn" onclick="openCashSheet('payment')"><div class="qa-ico" style="background:#fee2e2;color:#b91c1c">💸</div><div class="qa-lbl">Payment</div></button>
+        <button class="qa-btn" onclick="openCashSheet('expense')"><div class="qa-ico" style="background:#fef3c7;color:#b45309">📉</div><div class="qa-lbl">Expense</div></button>
+        <button class="qa-btn" onclick="openPartySheet('customer')"><div class="qa-ico" style="background:#e0f2fe;color:#0369a1">👤</div><div class="qa-lbl">Add Party</div></button>
+        <button class="qa-btn" onclick="openItemSheet()"><div class="qa-ico" style="background:#f3e8ff;color:#7e22ce">📦</div><div class="qa-lbl">Add Item</div></button>
+        <button class="qa-btn" onclick="openReportsSheet()"><div class="qa-ico" style="background:#f1f5f9;color:#0f172a">📊</div><div class="qa-lbl">Reports</div></button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:11px;padding-top:10px;border-top:1px dashed #e2e8f0">
+        <button class="chip-btn pri" style="padding:8px 6px;text-align:center" onclick="openOnlineSheet()">🛒 Online Hub</button>
+        <button class="chip-btn del" style="padding:8px 6px;text-align:center" onclick="openMasalaSheet()">🌶️ Masala</button>
+        <button class="chip-btn" style="padding:8px 6px;text-align:center;background:#eef2ff;border-color:#c7d2fe;color:#3730a3" onclick="openGstEwaySheet()">🧾 GST / E-Way</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-hd">
+        <h3>🕒 हाल की एंट्रीज़ (Recent Activity)</h3>
+        <a onclick="switchTab('bills')">सभी देखें →</a>
+      </div>
+      <div id="hRecentList"></div>
+    </div>
+  </section>
+
+  <!-- 2. BILLS TAB -->
+  <section id="tab-bills" class="tab-view">
+    <div class="search-box">
+      <span>🔍</span>
+      <input id="billSearch" placeholder="बिल नंबर, पार्टी का नाम खोजें..." oninput="renderBills()">
+    </div>
+    <div class="seg" id="billSeg">
+      <button class="active" data-bt="sales" onclick="setBillTab('sales')">🧾 Sales</button>
+      <button data-bt="purchase" onclick="setBillTab('purchase')">📥 Purchase</button>
+      <button data-bt="receipts" onclick="setBillTab('receipts')">💰 Receipts</button>
+      <button data-bt="payments" onclick="setBillTab('payments')">💸 Payments</button>
+      <button data-bt="expenses" onclick="setBillTab('expenses')">📉 Expenses</button>
+    </div>
+    <div id="billsList"></div>
+  </section>
+
+  <!-- 3. PARTIES TAB -->
+  <section id="tab-parties" class="tab-view">
+    <div class="search-box">
+      <span>🔍</span>
+      <input id="partySearch" placeholder="कस्टमर या सप्लायर खोजें..." oninput="renderParties()">
+    </div>
+    <div class="seg" id="partySeg">
+      <button class="active" data-pt="customers" onclick="setPartyTab('customers')">👥 Customers</button>
+      <button data-pt="suppliers" onclick="setPartyTab('suppliers')">🏭 Suppliers</button>
+    </div>
+    <div id="partiesList"></div>
+  </section>
+
+  <!-- 4. STOCK TAB -->
+  <section id="tab-stock" class="tab-view">
+    <div class="search-box">
+      <span>🔍</span>
+      <input id="stockSearch" placeholder="आइटम का नाम या कोड खोजें..." oninput="renderStock()">
+    </div>
+    <div id="stockList"></div>
+  </section>
+
+  <!-- 5. MORE TAB -->
+  <section id="tab-more" class="tab-view">
+    <div class="card" style="padding:4px 6px">
+      <div class="menu-row" onclick="openOnlineSheet()">
+        <div class="mr-l"><div class="mr-ico" style="background:#e0f2fe;color:#0369a1">🛒</div><div><div class="mr-t">Online E-Commerce Orders</div><div class="mr-s">Amazon • Flipkart • Meesho ऑर्डर, स्टेटस व सेल</div></div></div>
+        <span>›</span>
+      </div>
+      <div class="menu-row" onclick="openMasalaSheet()">
+        <div class="mr-l"><div class="mr-ico" style="background:#fef2f2;color:#b91c1c">🌶️</div><div><div class="mr-t">Masala Studio (रेसिपी & बैच)</div><div class="mr-s">मसाला बैच प्रोडक्शन, पिसाई व कॉस्टिंग</div></div></div>
+        <span>›</span>
+      </div>
+      <div class="menu-row" onclick="openGstEwaySheet()">
+        <div class="mr-l"><div class="mr-ico" style="background:#eef2ff;color:#4338ca">🧾</div><div><div class="mr-t">GST & E-Way Bill Center</div><div class="mr-s">GSTR-1, ITC 2B और 1-क्लिक NIC E-Way Bill JSON</div></div></div>
+        <span>›</span>
+      </div>
+      <div class="menu-row" onclick="openReportsSheet()">
+        <div class="mr-l"><div class="mr-ico">📊</div><div><div class="mr-t">Profit & GST Reports (PDF)</div><div class="mr-s">Sales, Purchase, P&L और उधार रिपोर्ट प्रिंट करें</div></div></div>
+        <span>›</span>
+      </div>
+      <div class="menu-row" onclick="openCompanySheet()">
+        <div class="mr-l"><div class="mr-ico">🏢</div><div><div class="mr-t">Switch Company</div><div class="mr-s" id="moreCompSub">Maha Industries</div></div></div>
+        <span>›</span>
+      </div>
+      <div class="menu-row" onclick="syncNow(true)">
+        <div class="mr-l"><div class="mr-ico">☁️</div><div><div class="mr-t">PC ↔ Phone Live Sync</div><div class="mr-s" id="moreSyncSub">Google Drive से तुरंत सिंक करें</div></div></div>
+        <span>›</span>
+      </div>
+      <div class="menu-row" onclick="downloadGuidePdf()">
+        <div class="mr-l"><div class="mr-ico">📖</div><div><div class="mr-t">ERP Guide Book (Hindi + EN)</div><div class="mr-s">पूरी ERP गाइड PDF डाउनलोड करें</div></div></div>
+        <span>›</span>
+      </div>
+      <div class="menu-row" onclick="openTeamChatQuick()">
+        <div class="mr-l"><div class="mr-ico">💬</div><div><div class="mr-t">Office Team Chat</div><div class="mr-s">PC और Phone स्टाफ के साथ लाइव मैसेज</div></div></div>
+        <span>›</span>
+      </div>
+    </div>
+    <div class="card" style="font-size:12px;color:#475569;line-height:1.5">
+      <b style="color:#0f172a">Maha ERP Native Android App v1.0</b><br>
+      PC (<code>Maha ERP .exe</code>) और इस Android App का डेटा एक ही Google Drive (<code>MahaERP_Cloud_Sync</code>) में 2-Way Auto-Sync होता है — बिना किसी डुप्लीकेट या ओवरराइड के।
+    </div>
+  </section>
+</main>
+
+<button type="button" class="fab" onclick="openQuickNewSheet()" aria-label="New Entry">＋</button>
+
+<nav class="bnav">
+  <button class="active" data-tab="home" onclick="switchTab('home')"><span class="bi">🏠</span>Home</button>
+  <button data-tab="bills" onclick="switchTab('bills')"><span class="bi">🧾</span>Bills</button>
+  <button data-tab="parties" onclick="switchTab('parties')"><span class="bi">👥</span>Parties</button>
+  <button data-tab="stock" onclick="switchTab('stock')"><span class="bi">📦</span>Stock</button>
+  <button data-tab="more" onclick="switchTab('more')"><span class="bi">☰</span>More</button>
+</nav>
+
+<!-- UNIVERSAL BOTTOM SHEET -->
+<div class="sheet-ov" id="sheetOv" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet">
+    <div class="sheet-bar"></div>
+    <div class="sheet-hd">
+      <h3 id="sheetTitle">New</h3>
+      <button type="button" class="sheet-x" onclick="closeSheet()">✕</button>
+    </div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var DRIVE_URL   = 'https://script.google.com/macros/s/AKfycbxFNBrRT5Vu-5J1R1bgZMEpe9gAgAI6Xy25KaW4W18az_rMZycZEwTfkBlflwURArgsNg/exec';
+  var DRIVE_TOKEN = 'MahaERP2026';
+  var GUIDE_PDF   = 'https://drive.google.com/uc?export=download&id=198UgDt8sNk52j6q4ujygtvzyjoiE9TVu';
+  var DEVICE_ID   = localStorage.getItem('mahaMob_devId') || ('MOB_' + Math.random().toString(36).slice(2, 9));
+  localStorage.setItem('mahaMob_devId', DEVICE_ID);
+
+  var DEFAULT_COMPANIES = [
+    { id: 'COMP_MAIN', name: 'Maha Industries', ns: 'MAHA_CLEAN', gstin: '09GXMPS2481E1ZX' },
+    { id: 'COMP_1796894555332', name: 'Mahaindustries_Online', ns: 'MAHA_C_1796894555332' },
+    { id: 'COMP_1797058164398', name: 'MahaPower', ns: 'MAHA_C_1797058164398' }
+  ];
+
+  var state = {
+    companies: DEFAULT_COMPANIES.slice(),
+    activeNs: localStorage.getItem('mahaMob_activeNs') || 'MAHA_CLEAN',
+    rawMap: {},      // exact key->string map from <ns>_live.json (preserves ALL PC keys 100%!)
+    billTab: 'sales',
+    partyTab: 'customers',
+    lastSync: '',
+    syncing: false
+  };
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function inr(n){ return '₹' + (Number(n)||0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+  function todayISO(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  function toast(msg){
+    var el = document.getElementById('toast');
+    el.textContent = msg; el.style.display = 'block';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ el.style.display = 'none'; }, 2400);
+  }
+
+  function activeCompany(){
+    return state.companies.find(function(c){ return c.ns === state.activeNs; }) || state.companies[0];
+  }
+
+  function cacheKey(ns){ return 'mahaMob_cache_' + ns; }
+
+  function loadLocalCache(){
+    try {
+      var cs = JSON.parse(localStorage.getItem('mahaMob_companies') || 'null');
+      if (Array.isArray(cs) && cs.length) state.companies = cs;
+    } catch (_) {}
+    try {
+      var m = JSON.parse(localStorage.getItem(cacheKey(state.activeNs)) || '{}');
+      state.rawMap = (m && typeof m === 'object') ? m : {};
+    } catch (_) { state.rawMap = {}; }
+  }
+
+  function saveLocalCache(){
+    try { localStorage.setItem(cacheKey(state.activeNs), JSON.stringify(state.rawMap)); } catch (_) {}
+  }
+
+  function getList(mod){
+    var k = 'erpC5_' + mod;
+    try {
+      var v = state.rawMap[k];
+      if (!v) return [];
+      var arr = typeof v === 'string' ? JSON.parse(v) : v;
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) { return []; }
+  }
+
+  function setList(mod, arr){
+    state.rawMap['erpC5_' + mod] = JSON.stringify(arr || []);
+    saveLocalCache();
+  }
+
+  function nextCode(prefix, list){
+    var max = 0;
+    (list || []).forEach(function(r){
+      var id = String((r && (r.no || r.id || r.code)) || '');
+      var m = id.match(/(\d+)$/);
+      if (m) { var n = parseInt(m[1], 10); if (n > max && n < 900000) max = n; }
+    });
+    return prefix + '-' + String(max + 1).padStart(4, '0');
+  }
+
+  function mergeArrayById(remoteArr, localArr){
+    var map = {};
+    var order = [];
+    function put(item){
+      if (!item || typeof item !== 'object') return;
+      var k = String(item.id || item.no || item.code || Math.random());
+      if (!map[k]) order.push(k);
+      var prev = map[k];
+      if (!prev || (Number(item._ts || item.updatedAt || 0) >= Number(prev._ts || prev.updatedAt || 0))) {
+        map[k] = item;
+      }
+    }
+    (remoteArr || []).forEach(put);
+    (localArr || []).forEach(put);
+    return order.map(function(k){ return map[k]; });
+  }
+
+  function setSyncUi(mode, label){
+    var dot = document.getElementById('syncDot');
+    var txt = document.getElementById('syncTxt');
+    dot.className = 'sync-dot' + (mode === 'busy' ? ' busy' : (mode === 'err' ? ' err' : ''));
+    if (label) txt.textContent = label;
+  }
+
+  /* === 2-WAY ZERO-LOSS GOOGLE DRIVE SYNC (100% COMPATIBLE WITH PC .EXE) === */
+  async function pullRegistry(){
+    try {
+      var r = await fetch(DRIVE_URL + '?token=' + encodeURIComponent(DRIVE_TOKEN) + '&path=companies_registry&_t=' + Date.now());
+      var j = await r.json();
+      var list = (j && j.data && Array.isArray(j.data.companies)) ? j.data.companies : (Array.isArray(j && j.data) ? j.data : null);
+      if (list && list.length) {
+        state.companies = list;
+        localStorage.setItem('mahaMob_companies', JSON.stringify(list));
+      }
+    } catch (_) {}
+  }
+
+  async function pullLive(){
+    var r = await fetch(DRIVE_URL + '?token=' + encodeURIComponent(DRIVE_TOKEN) + '&path=' + encodeURIComponent(state.activeNs + '_live') + '&_t=' + Date.now());
+    var j = await r.json();
+    var remoteData = (j && j.data && j.data.data && typeof j.data.data === 'object') ? j.data.data : null;
+    if (remoteData) {
+      var merged = Object.assign({}, remoteData);
+      Object.keys(state.rawMap).forEach(function(k){
+        if (k.indexOf('erpC5_') === 0 && remoteData[k]) {
+          try {
+            var ra = JSON.parse(remoteData[k]);
+            var la = JSON.parse(state.rawMap[k]);
+            if (Array.isArray(ra) && Array.isArray(la)) {
+              merged[k] = JSON.stringify(mergeArrayById(ra, la));
+              return;
+            }
+          } catch (_) {}
+        }
+        if (!(k in merged)) merged[k] = state.rawMap[k];
+      });
+      state.rawMap = merged;
+      saveLocalCache();
+    }
+  }
+
+  async function pushLive(){
+    var comp = activeCompany();
+    var payload = {
+      dataset: state.activeNs,
+      deviceId: DEVICE_ID,
+      updatedAt: Date.now(),
+      device: 'Maha Mobile Android App',
+      data: state.rawMap
+    };
+    await fetch(DRIVE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'put',
+        token: DRIVE_TOKEN,
+        path: state.activeNs + '_live',
+        companyName: comp.name,
+        backupDate: todayISO(),
+        payload: payload
+      })
+    });
+  }
+
+  window.syncNow = async function(showToast){
+    if (state.syncing) return;
+    state.syncing = true;
+    setSyncUi('busy', 'Sync...');
+    try {
+      await pullRegistry();
+      await pullLive();
+      state.lastSync = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      setSyncUi('ok', 'Synced');
+      renderAll();
+      if (showToast) toast('☁️ PC & Phone डेटा सिंक हो गया!');
+    } catch (e) {
+      setSyncUi('err', 'Offline');
+      if (showToast) toast('⚠️ Offline — डेटा लोकल सेव है');
+    } finally {
+      state.syncing = false;
+    }
+  };
+
+  async function saveAndPush(msg){
+    saveLocalCache();
+    renderAll();
+    toast(msg || '✅ सेव हो गया!');
+    setSyncUi('busy', 'Saving...');
+    try {
+      await pushLive();
+      state.lastSync = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      setSyncUi('ok', 'Synced');
+    } catch (_) {
+      setSyncUi('err', 'Pending');
+    }
+  }
+
+  /* === RENDERERS === */
+  function amtOf(r){ return Number(r && (r.total || r.grandTotal || r.amount || r.amt || r.netAmt)) || 0; }
+
+  function renderAll(){
+    var comp = activeCompany();
+    document.getElementById('abName').textContent = comp.name;
+    document.getElementById('abLogo').textContent = (comp.name || 'M').slice(0,1).toUpperCase();
+    document.getElementById('moreCompSub').textContent = comp.name;
+    document.getElementById('moreSyncSub').textContent = state.lastSync ? ('आखिरी सिंक: ' + state.lastSync) : 'Google Drive से तुरंत सिंक करें';
+
+    renderHome();
+    renderBills();
+    renderParties();
+    renderStock();
+  }
+
+  function renderHome(){
+    var sales = getList('acc-invoices');
+    var purs  = getList('purchase-invoices');
+    var recs  = getList('receipts');
+    var pays  = getList('payments');
+    var jvs   = getList('jv');
+    var custs = getList('customers');
+    var sups  = getList('suppliers');
+    var items = getList('items');
+    var td = todayISO();
+
+    var totSale = sales.reduce(function(a,r){ return a + amtOf(r); }, 0);
+    var tdSale  = sales.filter(function(r){ return String(r.date||'').slice(0,10) === td; }).reduce(function(a,r){ return a + amtOf(r); }, 0);
+    var totPur  = purs.reduce(function(a,r){ return a + amtOf(r); }, 0);
+    var totRec  = recs.reduce(function(a,r){ return a + amtOf(r); }, 0);
+    var totPay  = pays.reduce(function(a,r){ return a + amtOf(r); }, 0);
+    var totExp  = jvs.reduce(function(a,r){ return a + amtOf(r); }, 0);
+    var netP    = totSale - totPur - totExp;
+    var margin  = totSale > 0 ? ((netP / totSale) * 100) : 0;
+
+    var recDue  = Math.max(0, totSale - totRec);
+    var payDue  = Math.max(0, totPur - totPay);
+    var stockVal = items.reduce(function(a,it){ return a + ((Number(it.stock || it.qty || 0)) * (Number(it.rate || it.purchaseRate || it.price || 0))); }, 0);
+    var lowCnt  = items.filter(function(it){ return Number(it.stock || it.qty || 0) <= Number(it.minStock || it.reorder || 5); }).length;
+
+    document.getElementById('hTotalSale').textContent = inr(totSale);
+    document.getElementById('hTodaySale').textContent = inr(tdSale);
+    document.getElementById('hTotalPur').textContent  = inr(totPur);
+    document.getElementById('hNetProfit').textContent = inr(netP);
+    document.getElementById('hMarginPill').textContent = 'Margin ' + margin.toFixed(1) + '%';
+    document.getElementById('hRec').textContent = inr(recDue);
+    document.getElementById('hRecSub').textContent = custs.length + ' Customers';
+    document.getElementById('hPay').textContent = inr(payDue);
+    document.getElementById('hPaySub').textContent = sups.length + ' Suppliers';
+    document.getElementById('hStockVal').textContent = inr(stockVal);
+    document.getElementById('hLowStock').textContent = lowCnt + ' Low Stock';
+    document.getElementById('hExp').textContent = inr(totExp);
+    document.getElementById('hSyncTime').textContent = state.lastSync ? ('Sync: ' + state.lastSync) : 'PC ↔ Phone Live';
+
+    var recent = []
+      .concat(sales.map(function(r){ return { type:'Sale', cls:'grn', no:r.no||r.id, party:r.customer||r.party||'Customer', date:r.date||'', amt:amtOf(r) }; }))
+      .concat(purs.map(function(r){ return { type:'Purchase', cls:'blu', no:r.no||r.id, party:r.supplier||r.party||'Supplier', date:r.date||'', amt:amtOf(r) }; }))
+      .concat(recs.map(function(r){ return { type:'Receipt', cls:'grn', no:r.no||r.id, party:r.party||r.customer||'Party', date:r.date||'', amt:amtOf(r) }; }))
+      .concat(pays.map(function(r){ return { type:'Payment', cls:'red', no:r.no||r.id, party:r.party||r.supplier||'Party', date:r.date||'', amt:amtOf(r) }; }))
+      .sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); })
+      .slice(0, 6);
+
+    var box = document.getElementById('hRecentList');
+    if (!recent.length) {
+      box.innerHTML = '<div class="empty">अभी कोई एंट्री नहीं है — नीचे <b>＋</b> दबाकर पहला बिल बनाएँ!</div>';
+    } else {
+      box.innerHTML = recent.map(function(x){
+        return '<div class="li-top" style="padding:8px 0;border-bottom:1px solid #f1f5f9">' +
+          '<div><div class="li-title">' + esc(x.party) + '</div><div class="li-sub">' + esc(x.no) + ' • ' + esc(x.date) + '</div></div>' +
+          '<div style="text-align:right"><div class="li-amt">' + inr(x.amt) + '</div><span class="badge ' + x.cls + '">' + x.type + '</span></div>' +
+        '</div>';
+      }).join('');
+    }
+  }
+
+  window.setBillTab = function(bt){
+    state.billTab = bt;
+    document.querySelectorAll('#billSeg button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-bt') === bt); });
+    renderBills();
+  };
+
+  window.renderBills = function(){
+    var modMap = { sales:'acc-invoices', purchase:'purchase-invoices', receipts:'receipts', payments:'payments', expenses:'jv' };
+    var mod = modMap[state.billTab] || 'acc-invoices';
+    var q = (document.getElementById('billSearch').value || '').toLowerCase().trim();
+    var list = getList(mod).slice().reverse().filter(function(r){
+      if (!q) return true;
+      return JSON.stringify(r).toLowerCase().indexOf(q) !== -1;
+    });
+    var el = document.getElementById('billsList');
+    if (!list.length) {
+      el.innerHTML = '<div class="empty">कोई रिकॉर्ड नहीं मिला। नीचे <b>＋</b> से नया बनाएँ।</div>';
+      return;
+    }
+    el.innerHTML = list.map(function(r){
+      var no = r.no || r.id || '-';
+      var party = r.customer || r.supplier || r.party || r.head || r.narration || 'General';
+      var a = amtOf(r);
+      var mode = r.payMode || r.mode || 'Cash';
+      return '<div class="list-item">' +
+        '<div class="li-top">' +
+          '<div><div class="li-title">' + esc(party) + '</div><div class="li-sub">' + esc(no) + ' • ' + esc(r.date || '') + ' • ' + esc(mode) + '</div></div>' +
+          '<div style="text-align:right"><div class="li-amt">' + inr(a) + '</div><span class="badge ' + (state.billTab==='sales'||state.billTab==='receipts'?'grn':'blu') + '">' + esc(r.status || 'Saved') + '</span></div>' +
+        '</div>' +
+        '<div class="li-acts">' +
+          '<button class="chip-btn wa" onclick="shareWhatsApp(\'' + esc(no) + '\',\'' + esc(party) + '\',' + a + ')">💬 WhatsApp</button>' +
+          '<button class="chip-btn pri" onclick="printSingleBill(\'' + mod + '\',\'' + esc(r.id || no) + '\')">🖨 PDF</button>' +
+          '<button class="chip-btn del" onclick="deleteRecord(\'' + mod + '\',\'' + esc(r.id || no) + '\')">🗑 Delete</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  };
+
+  window.setPartyTab = function(pt){
+    state.partyTab = pt;
+    document.querySelectorAll('#partySeg button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-pt') === pt); });
+    renderParties();
+  };
+
+  window.renderParties = function(){
+    var mod = state.partyTab === 'suppliers' ? 'suppliers' : 'customers';
+    var q = (document.getElementById('partySearch').value || '').toLowerCase().trim();
+    var list = getList(mod).filter(function(p){
+      if (!q) return true;
+      return JSON.stringify(p).toLowerCase().indexOf(q) !== -1;
+    });
+    var el = document.getElementById('partiesList');
+    if (!list.length) {
+      el.innerHTML = '<div class="empty">कोई पार्टी नहीं मिली। <b>＋ → Add Party</b> से जोड़ें।</div>';
+      return;
+    }
+    el.innerHTML = list.map(function(p){
+      var nm = p.name || p.company || 'Party';
+      var ph = p.phone || p.mobile || '';
+      var bal = Number(p.openingBal || p.balance || 0);
+      return '<div class="list-item">' +
+        '<div class="li-top">' +
+          '<div><div class="li-title">' + esc(nm) + '</div><div class="li-sub">' + esc(p.id || '') + (ph ? (' • 📞 ' + esc(ph)) : '') + (p.gstin ? (' • GST: ' + esc(p.gstin)) : '') + '</div></div>' +
+          '<div style="text-align:right"><div class="li-amt">' + inr(bal) + '</div><span class="badge ' + (mod==='customers'?'grn':'amb') + '">' + (mod==='customers'?'Customer':'Supplier') + '</span></div>' +
+        '</div>' +
+        '<div class="li-acts">' +
+          (ph ? ('<a class="chip-btn pri" style="text-decoration:none" href="tel:' + esc(ph) + '">📞 Call</a>') : '') +
+          '<button class="chip-btn wa" onclick="shareWhatsApp(\'Balance Reminder\',\'' + esc(nm) + '\',' + bal + ',\'' + esc(ph) + '\')">💬 Reminder</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  };
+
+  window.renderStock = function(){
+    var q = (document.getElementById('stockSearch').value || '').toLowerCase().trim();
+    var list = getList('items').filter(function(it){
+      if (!q) return true;
+      return JSON.stringify(it).toLowerCase().indexOf(q) !== -1;
+    });
+    var el = document.getElementById('stockList');
+    if (!list.length) {
+      el.innerHTML = '<div class="empty">कोई स्टॉक आइटम नहीं मिला। <b>＋ → Add Item</b> से जोड़ें।</div>';
+      return;
+    }
+    el.innerHTML = list.map(function(it){
+      var qty = Number(it.stock != null ? it.stock : (it.qty || 0));
+      var rate = Number(it.rate || it.saleRate || it.price || 0);
+      var low = qty <= Number(it.minStock || 5);
+      return '<div class="list-item">' +
+        '<div class="li-top">' +
+          '<div><div class="li-title">' + esc(it.name || 'Item') + '</div><div class="li-sub">' + esc(it.id || it.code || '') + ' • Rate: ' + inr(rate) + ' / ' + esc(it.unit || 'PCS') + '</div></div>' +
+          '<div style="text-align:right"><div class="li-amt">' + qty + ' ' + esc(it.unit || 'PCS') + '</div><span class="badge ' + (low?'red':'grn') + '">' + (low?'Low Stock':'In Stock') + '</span></div>' +
+        '</div>' +
+        '<div class="li-acts">' +
+          '<button class="chip-btn pri" onclick="adjustStock(\'' + esc(it.id) + '\', 1)">＋1 Add</button>' +
+          '<button class="chip-btn" onclick="adjustStock(\'' + esc(it.id) + '\', -1)">−1 Less</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  };
+
+  window.adjustStock = function(id, delta){
+    var items = getList('items');
+    var it = items.find(function(x){ return String(x.id) === String(id); });
+    if (!it) return;
+    var cur = Number(it.stock != null ? it.stock : (it.qty || 0));
+    it.stock = Math.max(0, cur + delta);
+    it.qty = it.stock;
+    it._ts = Date.now();
+    setList('items', items);
+    saveAndPush('📦 स्टॉक अपडेट: ' + it.name + ' (' + it.stock + ')');
+  };
+
+  window.deleteRecord = function(mod, id){
+    if (!confirm('क्या आप इस एंट्री को डिलीट करना चाहते हैं?')) return;
+    var list = getList(mod).filter(function(r){ return String(r.id || r.no) !== String(id); });
+    setList(mod, list);
+    saveAndPush('🗑 एंट्री डिलीट हो गई');
+  };
+
+  /* === NAVIGATION === */
+  window.switchTab = function(tab, sub){
+    document.querySelectorAll('.tab-view').forEach(function(v){ v.classList.remove('active'); });
+    var sec = document.getElementById('tab-' + tab);
+    if (sec) sec.classList.add('active');
+    document.querySelectorAll('.bnav button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
+    if (tab === 'bills' && sub) setBillTab(sub);
+    if (tab === 'parties' && sub) setPartyTab(sub);
+    window.scrollTo(0, 0);
+  };
+
+  /* === BOTTOM SHEETS === */
+  function openSheet(title, html){
+    document.getElementById('sheetTitle').textContent = title;
+    document.getElementById('sheetBody').innerHTML = html;
+    document.getElementById('sheetOv').classList.add('show');
+  }
+  window.closeSheet = function(){ document.getElementById('sheetOv').classList.remove('show'); };
+
+  window.openCompanySheet = function(){
+    var html = state.companies.map(function(c){
+      var act = c.ns === state.activeNs;
+      return '<div class="menu-row" onclick="selectCompany(\'' + esc(c.ns) + '\')">' +
+        '<div class="mr-l"><div class="mr-ico" style="' + (act?'background:#0f766e;color:#fff':'') + '">🏢</div><div><div class="mr-t">' + esc(c.name) + '</div><div class="mr-s">' + esc(c.gstin || 'Live Cloud Sync') + '</div></div></div>' +
+        (act ? '<span class="badge grn">Active</span>' : '<span>›</span>') +
+      '</div>';
+    }).join('');
+    openSheet('🏢 कंपनी चुनें (Switch Company)', html);
+  };
+
+  window.selectCompany = function(ns){
+    state.activeNs = ns;
+    localStorage.setItem('mahaMob_activeNs', ns);
+    loadLocalCache();
+    closeSheet();
+    renderAll();
+    syncNow(true);
+  };
+
+  window.openQuickNewSheet = function(){
+    openSheet('＋ नई एंट्री बनाएँ (Create New)',
+      '<div class="qa-grid" style="grid-template-columns:repeat(3,1fr);gap:12px">' +
+        '<button class="qa-btn" onclick="openBillSheet(\'sale\')"><div class="qa-ico" style="background:#e6f4f1;color:#0f766e">🧾</div><div class="qa-lbl">Sale Bill</div></button>' +
+        '<button class="qa-btn" onclick="openBillSheet(\'purchase\')"><div class="qa-ico" style="background:#eef2ff;color:#4338ca">📥</div><div class="qa-lbl">Purchase Bill</div></button>' +
+        '<button class="qa-btn" onclick="openCashSheet(\'receipt\')"><div class="qa-ico" style="background:#dcfce7;color:#15803d">💰</div><div class="qa-lbl">Receipt</div></button>' +
+        '<button class="qa-btn" onclick="openCashSheet(\'payment\')"><div class="qa-ico" style="background:#fee2e2;color:#b91c1c">💸</div><div class="qa-lbl">Payment</div></button>' +
+        '<button class="qa-btn" onclick="openCashSheet(\'expense\')"><div class="qa-ico" style="background:#fef3c7;color:#b45309">📉</div><div class="qa-lbl">Expense</div></button>' +
+        '<button class="qa-btn" onclick="openPartySheet(\'customer\')"><div class="qa-ico" style="background:#e0f2fe;color:#0369a1">👤</div><div class="qa-lbl">Add Party</div></button>' +
+        '<button class="qa-btn" onclick="openItemSheet()"><div class="qa-ico" style="background:#f3e8ff;color:#7e22ce">📦</div><div class="qa-lbl">Add Item</div></button>' +
+      '</div>'
+    );
+  };
+
+  window.openBillSheet = function(kind){
+    var isSale = kind === 'sale';
+    var mod = isSale ? 'acc-invoices' : 'purchase-invoices';
+    var no = nextCode(isSale ? 'INV' : 'PI', getList(mod));
+    var parties = getList(isSale ? 'customers' : 'suppliers');
+    var items = getList('items');
+    var pOpts = '<option value="">-- चुनें या नीचे नाम लिखें --</option>' + parties.map(function(p){ return '<option value="' + esc(p.name) + '">' + esc(p.name) + '</option>'; }).join('');
+    var iOpts = '<option value="">-- आइटम चुनें --</option>' + items.map(function(it){ return '<option value="' + esc(it.name) + '" data-rate="' + (it.rate||it.saleRate||0) + '">' + esc(it.name) + ' (Stock: ' + (it.stock||it.qty||0) + ')</option>'; }).join('');
+
+    openSheet(isSale ? '🧾 नया Sale Invoice' : '📥 नया Purchase Bill',
+      '<div class="row2"><div class="fld"><label>Bill No.</label><input id="fNo" value="' + esc(no) + '"></div>' +
+      '<div class="fld"><label>Date</label><input id="fDate" type="date" value="' + todayISO() + '"></div></div>' +
+      '<div class="fld"><label>' + (isSale ? 'Customer चुनें' : 'Supplier चुनें') + '</label><select id="fPartySel" onchange="document.getElementById(\'fParty\').value=this.value">' + pOpts + '</select></div>' +
+      '<div class="fld"><label>या पार्टी का नाम लिखें</label><input id="fParty" placeholder="Party Name"></div>' +
+      '<div class="line-row">' +
+        '<div class="fld"><label>आइटम (Item)</label><select id="fItemSel" onchange="var o=this.options[this.selectedIndex];document.getElementById(\'fItem\').value=this.value;if(o&&o.dataset.rate)document.getElementById(\'fRate\').value=o.dataset.rate;calcBillTot()">' + iOpts + '</select></div>' +
+        '<div class="fld"><input id="fItem" placeholder="Item Name"></div>' +
+        '<div class="row2"><div class="fld"><label>Qty</label><input id="fQty" type="number" value="1" oninput="calcBillTot()"></div>' +
+        '<div class="fld"><label>Rate (₹)</label><input id="fRate" type="number" value="0" oninput="calcBillTot()"></div></div>' +
+        '<div class="row2"><div class="fld"><label>GST %</label><select id="fGst" onchange="calcBillTot()"><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option></select></div>' +
+        '<div class="fld"><label>Payment Mode</label><select id="fMode"><option>Cash</option><option>UPI / Bank</option><option>Credit (Udhar)</option></select></div></div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px 12px;font-size:15px;font-weight:900"><span>Grand Total</span><span id="fGrand" style="color:#0f766e">₹0</span></div>' +
+      '<button type="button" class="btn-full" onclick="saveBill(\'' + kind + '\')">✅ Save & Sync to PC</button>'
+    );
+  };
+
+  window.calcBillTot = function(){
+    var q = Number(document.getElementById('fQty').value) || 0;
+    var r = Number(document.getElementById('fRate').value) || 0;
+    var g = Number(document.getElementById('fGst').value) || 0;
+    var sub = q * r;
+    var tot = sub + (sub * g / 100);
+    document.getElementById('fGrand').textContent = inr(tot);
+  };
+
+  window.saveBill = function(kind){
+    var isSale = kind === 'sale';
+    var mod = isSale ? 'acc-invoices' : 'purchase-invoices';
+    var party = (document.getElementById('fParty').value || '').trim();
+    var item  = (document.getElementById('fItem').value || '').trim() || 'General Item';
+    var qty   = Number(document.getElementById('fQty').value) || 1;
+    var rate  = Number(document.getElementById('fRate').value) || 0;
+    var gst   = Number(document.getElementById('fGst').value) || 0;
+    var taxable = qty * rate;
+    var gstAmt  = taxable * gst / 100;
+    var total   = Math.round((taxable + gstAmt) * 100) / 100;
+    if (!party) { toast('⚠️ पार्टी का नाम डालें'); return; }
+    if (total <= 0) { toast('⚠️ सही Rate डालें'); return; }
+
+    var no = (document.getElementById('fNo').value || '').trim() || nextCode(isSale ? 'INV' : 'PI', getList(mod));
+    var rec = {
+      id: no, no: no,
+      date: document.getElementById('fDate').value || todayISO(),
+      customer: isSale ? party : undefined,
+      supplier: !isSale ? party : undefined,
+      party: party,
+      item: item, qty: qty, rate: rate, gst: gst,
+      taxable: taxable, gstAmt: gstAmt, total: total, grandTotal: total,
+      payMode: document.getElementById('fMode').value,
+      status: 'Approved',
+      lines: [{ item: item, qty: qty, rate: rate, gst: gst, amount: total }],
+      _ts: Date.now(), _src: 'mobile-apk'
+    };
+    var list = getList(mod);
+    list.push(rec);
+    setList(mod, list);
+
+    // Auto-update stock if matching item exists
+    var items = getList('items');
+    var found = items.find(function(x){ return String(x.name || '').toLowerCase() === item.toLowerCase(); });
+    if (found) {
+      var cur = Number(found.stock != null ? found.stock : (found.qty || 0));
+      found.stock = isSale ? Math.max(0, cur - qty) : (cur + qty);
+      found.qty = found.stock;
+      found._ts = Date.now();
+      setList('items', items);
+    }
+
+    closeSheet();
+    saveAndPush((isSale ? '🧾 Sale ' : '📥 Purchase ') + no + ' सेव & सिंक!');
+  };
+
+  window.openCashSheet = function(kind){
+    var map = {
+      receipt: { title: '💰 नई Receipt (पैसा आया)', mod: 'receipts', pfx: 'REC' },
+      payment: { title: '💸 नया Payment (पैसा दिया)', mod: 'payments', pfx: 'PAY' },
+      expense: { title: '📉 नया खर्च (Expense)', mod: 'jv', pfx: 'JV' }
+    }[kind];
+    var no = nextCode(map.pfx, getList(map.mod));
+    openSheet(map.title,
+      '<div class="row2"><div class="fld"><label>Voucher No.</label><input id="cNo" value="' + esc(no) + '"></div>' +
+      '<div class="fld"><label>Date</label><input id="cDate" type="date" value="' + todayISO() + '"></div></div>' +
+      '<div class="fld"><label>' + (kind==='expense'?'खर्च का नाम (Head)':'पार्टी का नाम') + '</label><input id="cParty" placeholder="नाम लिखें"></div>' +
+      '<div class="row2"><div class="fld"><label>Amount (₹)</label><input id="cAmt" type="number" placeholder="0"></div>' +
+      '<div class="fld"><label>Mode</label><select id="cMode"><option>Cash</option><option>UPI / Bank</option><option>Cheque</option></select></div></div>' +
+      '<div class="fld"><label>Note / Remarks</label><input id="cNote" placeholder="Optional"></div>' +
+      '<button type="button" class="btn-full" onclick="saveCash(\'' + kind + '\')">✅ Save & Sync to PC</button>'
+    );
+  };
+
+  window.saveCash = function(kind){
+    var mod = kind === 'receipt' ? 'receipts' : (kind === 'payment' ? 'payments' : 'jv');
+    var party = (document.getElementById('cParty').value || '').trim();
+    var amt = Number(document.getElementById('cAmt').value) || 0;
+    if (!party || amt <= 0) { toast('⚠️ नाम और Amount सही डालें'); return; }
+    var no = (document.getElementById('cNo').value || '').trim();
+    var list = getList(mod);
+    list.push({
+      id: no, no: no, date: document.getElementById('cDate').value || todayISO(),
+      party: party, head: party, amount: amt, total: amt,
+      mode: document.getElementById('cMode').value, payMode: document.getElementById('cMode').value,
+      narration: document.getElementById('cNote').value || '',
+      status: 'Approved', _ts: Date.now(), _src: 'mobile-apk'
+    });
+    setList(mod, list);
+    closeSheet();
+    saveAndPush('✅ ' + no + ' सेव & सिंक हो गया!');
+  };
+
+  window.openPartySheet = function(){
+    openSheet('👤 नई पार्टी जोड़ें (Add Party)',
+      '<div class="fld"><label>Type</label><select id="pType"><option value="customers">Customer (ग्राहक)</option><option value="suppliers">Supplier (विक्रेता)</option></select></div>' +
+      '<div class="fld"><label>Party Name *</label><input id="pName" placeholder="पार्टी या कंपनी का नाम"></div>' +
+      '<div class="row2"><div class="fld"><label>Mobile</label><input id="pPhone" type="tel" placeholder="10-digit mobile"></div>' +
+      '<div class="fld"><label>GSTIN</label><input id="pGst" placeholder="Optional"></div></div>' +
+      '<div class="fld"><label>Opening Balance (₹)</label><input id="pBal" type="number" value="0"></div>' +
+      '<button type="button" class="btn-full" onclick="saveParty()">✅ Save Party</button>'
+    );
+  };
+
+  window.saveParty = function(){
+    var mod = document.getElementById('pType').value;
+    var name = (document.getElementById('pName').value || '').trim();
+    if (!name) { toast('⚠️ पार्टी का नाम डालें'); return; }
+    var list = getList(mod);
+    var id = nextCode(mod === 'customers' ? 'CUS' : 'SUP', list);
+    list.push({
+      id: id, code: id, name: name,
+      phone: (document.getElementById('pPhone').value || '').trim(),
+      gstin: (document.getElementById('pGst').value || '').trim().toUpperCase(),
+      openingBal: Number(document.getElementById('pBal').value) || 0,
+      _ts: Date.now(), _src: 'mobile-apk'
+    });
+    setList(mod, list);
+    closeSheet();
+    saveAndPush('👤 ' + name + ' जुड़ गई!');
+  };
+
+  window.openItemSheet = function(){
+    openSheet('📦 नया स्टॉक आइटम जोड़ें',
+      '<div class="fld"><label>Item Name *</label><input id="iName" placeholder="प्रोडक्ट का नाम"></div>' +
+      '<div class="row2"><div class="fld"><label>Opening Stock</label><input id="iQty" type="number" value="0"></div>' +
+      '<div class="fld"><label>Unit</label><select id="iUnit"><option>PCS</option><option>KG</option><option>BOX</option><option>PKT</option><option>LTR</option></select></div></div>' +
+      '<div class="row2"><div class="fld"><label>Rate (₹)</label><input id="iRate" type="number" value="0"></div>' +
+      '<div class="fld"><label>Min Stock Alert</label><input id="iMin" type="number" value="5"></div></div>' +
+      '<button type="button" class="btn-full" onclick="saveItem()">✅ Save Item</button>'
+    );
+  };
+
+  window.saveItem = function(){
+    var name = (document.getElementById('iName').value || '').trim();
+    if (!name) { toast('⚠️ आइटम का नाम डालें'); return; }
+    var list = getList('items');
+    var id = nextCode('ITM', list);
+    var q = Number(document.getElementById('iQty').value) || 0;
+    list.push({
+      id: id, code: id, name: name, stock: q, qty: q,
+      unit: document.getElementById('iUnit').value,
+      rate: Number(document.getElementById('iRate').value) || 0,
+      minStock: Number(document.getElementById('iMin').value) || 5,
+      _ts: Date.now(), _src: 'mobile-apk'
+    });
+    setList('items', list);
+    closeSheet();
+    saveAndPush('📦 ' + name + ' जुड़ गया!');
+  };
+
+  window.shareWhatsApp = function(title, party, amount, phone){
+    var comp = activeCompany().name;
+    var msg = '*' + comp + '*\n' + title + '\nParty: ' + party + '\nAmount: ' + inr(amount) + '\nDate: ' + todayISO() + '\n— Sent via Maha ERP Mobile';
+    var p = String(phone || '').replace(/\D/g, '');
+    if (p.length === 10) p = '91' + p;
+    var url = (p ? ('https://wa.me/' + p + '?text=') : 'https://wa.me/?text=') + encodeURIComponent(msg);
+    window.open(url, '_blank');
+  };
+
+  window.printSingleBill = function(mod, id){
+    var r = getList(mod).find(function(x){ return String(x.id || x.no) === String(id); });
+    if (!r) return;
+    var comp = activeCompany();
+    var w = window.open('', '_blank');
+    if (!w) { window.print(); return; }
+    w.document.write('<html><head><meta charset="utf-8"><title>' + esc(r.no||r.id) + '</title><style>body{font-family:Arial;padding:20px;color:#0f172a}h2{margin:0;color:#0f766e}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}</style></head><body>' +
+      '<h2>' + esc(comp.name) + '</h2><div>' + esc(comp.gstin || '') + '</div><hr>' +
+      '<div><b>Bill No:</b> ' + esc(r.no||r.id) + ' &nbsp;|&nbsp; <b>Date:</b> ' + esc(r.date||'') + '</div>' +
+      '<div><b>Party:</b> ' + esc(r.customer||r.supplier||r.party||'') + '</div>' +
+      '<table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>GST</th><th>Total</th></tr>' +
+      '<tr><td>' + esc(r.item||'General') + '</td><td>' + (r.qty||1) + '</td><td>' + inr(r.rate||amtOf(r)) + '</td><td>' + (r.gst||0) + '%</td><td><b>' + inr(amtOf(r)) + '</b></td></tr></table>' +
+      '<script>setTimeout(function(){window.print();},300);<\/script></body></html>');
+    w.document.close();
+  };
+
+  window.openReportsSheet = function(){
+    var sales = getList('acc-invoices'), purs = getList('purchase-invoices'), jvs = getList('jv');
+    var sTot = sales.reduce(function(a,r){ return a + amtOf(r); }, 0);
+    var pTot = purs.reduce(function(a,r){ return a + amtOf(r); }, 0);
+    var eTot = jvs.reduce(function(a,r){ return a + amtOf(r); }, 0);
+    openSheet('📊 लाइव रिपोर्ट समरी (' + activeCompany().name + ')',
+      '<div class="kpi2">' +
+        '<div class="kpi-box grn"><small>Sales (' + sales.length + ')</small><b>' + inr(sTot) + '</b></div>' +
+        '<div class="kpi-box ind"><small>Purchase (' + purs.length + ')</small><b>' + inr(pTot) + '</b></div>' +
+        '<div class="kpi-box amb"><small>Expenses (' + jvs.length + ')</small><b>' + inr(eTot) + '</b></div>' +
+        '<div class="kpi-box"><small>Net Profit</small><b>' + inr(sTot - pTot - eTot) + '</b></div>' +
+      '</div>' +
+      '<button type="button" class="btn-full" onclick="window.print()">🖨 Print / Save Summary PDF</button>'
+    );
+  };
+
+  window.downloadGuidePdf = function(){
+    var a = document.createElement('a');
+    a.href = GUIDE_PDF; a.target = '_blank'; a.download = 'ERP_Guide_How_To_Work_ERP.pdf';
+    document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); }, 300);
+  };
+
+  window.openTeamChatQuick = function(){
+    var msgs = [];
+    try { msgs = JSON.parse(state.rawMap['mahaERP_teamChat_v1'] || '[]'); } catch (_) {}
+    var html = '<div style="max-height:46vh;overflow-y:auto;margin-bottom:10px">' +
+      (msgs.length ? msgs.slice(-15).map(function(m){
+        return '<div class="line-row"><b style="font-size:12px;color:#0f766e">' + esc(m.from || 'Staff') + '</b> <small style="color:#64748b">' + esc(m.time || '') + '</small><div style="margin-top:3px;font-size:13px">' + esc(m.text || '') + '</div></div>';
+      }).join('') : '<div class="empty">अभी कोई Team Chat मैसेज नहीं है।</div>') +
+      '</div>' +
+      '<div style="display:flex;gap:6px"><input id="tcInp" style="flex:1;padding:10px;border:1.5px solid #cbd5e1;border-radius:10px" placeholder="मैसेज लिखें..."><button class="btn-full" style="width:auto;padding:0 16px" onclick="sendMobChat()">Send</button></div>';
+    openSheet('💬 Office Team Chat (PC ↔ Phone)', html);
+  };
+
+  window.sendMobChat = function(){
+    var v = (document.getElementById('tcInp').value || '').trim();
+    if (!v) return;
+    var msgs = [];
+    try { msgs = JSON.parse(state.rawMap['mahaERP_teamChat_v1'] || '[]'); } catch (_) {}
+    msgs.push({ id: 'MSG_' + Date.now(), from: 'Mobile App', to: 'All', text: v, time: new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}), ts: Date.now() });
+    state.rawMap['mahaERP_teamChat_v1'] = JSON.stringify(msgs);
+    saveAndPush('💬 मैसेज भेजा गया!');
+    openTeamChatQuick();
+  };
+
+
+  /* === 1. ONLINE E-COMMERCE HUB (Amazon / Flipkart / Meesho) === */
+  function getOnlineOrders(){
+    try {
+      var raw = state.rawMap['mahaOnlineOrders_v1'] || state.rawMap['erpC5_online-orders'];
+      var arr = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) { return []; }
+  }
+  function setOnlineOrders(arr){
+    var s = JSON.stringify(arr || []);
+    state.rawMap['mahaOnlineOrders_v1'] = s;
+    state.rawMap['erpC5_online-orders'] = s;
+    saveLocalCache();
+  }
+
+  window.openOnlineSheet = function(){
+    var list = getOnlineOrders();
+    var tot = list.reduce(function(a,x){ return a + (Number(x.amount||x.total)||0); }, 0);
+    var pend = list.filter(function(x){ return (x.status||'Pending') === 'Pending'; }).length;
+    var delv = list.filter(function(x){ return x.status === 'Delivered'; }).length;
+
+    var rows = list.slice().reverse().slice(0, 20).map(function(o){
+      var st = o.status || 'Pending';
+      var bCls = st === 'Delivered' ? 'grn' : (st === 'Returned' ? 'red' : (st === 'Shipped' ? 'blu' : 'amb'));
+      return '<div class="list-item" style="padding:10px">' +
+        '<div class="li-top">' +
+          '<div><div class="li-title">' + esc(o.platform || 'Amazon') + ' • ' + esc(o.orderId || o.id) + '</div>' +
+          '<div class="li-sub">' + esc(o.sku || o.item || 'Product') + ' × ' + (o.qty || 1) + ' • ' + esc(o.date || '') + '</div></div>' +
+          '<div style="text-align:right"><div class="li-amt">' + inr(o.amount || o.total || 0) + '</div><span class="badge ' + bCls + '">' + esc(st) + '</span></div>' +
+        '</div>' +
+        '<div class="li-acts">' +
+          '<button class="chip-btn pri" onclick="cycleOnlineStatus(\'' + esc(o.id) + '\')">🔄 Next Status</button>' +
+          '<button class="chip-btn del" onclick="delOnlineOrder(\'' + esc(o.id) + '\')">🗑 Delete</button>' +
+        '</div>' +
+      '</div>';
+    }).join('') || '<div class="empty">अभी कोई Online Order नहीं है — नीचे से पहला ऑर्डर जोड़ें!</div>';
+
+    openSheet('🛒 Online E-Commerce Hub',
+      '<div class="kpi2" style="margin-bottom:10px">' +
+        '<div class="kpi-box grn"><small>Total Online Sale</small><b>' + inr(tot) + '</b><span>' + list.length + ' Orders</span></div>' +
+        '<div class="kpi-box amb"><small>Pending / Delivered</small><b>' + pend + ' / ' + delv + '</b><span>Amazon • Flipkart • Meesho</span></div>' +
+      '</div>' +
+      '<div class="line-row">' +
+        '<div style="font-weight:800;font-size:12.5px;margin-bottom:6px;color:#0f766e">＋ नया Online Order जोड़ें</div>' +
+        '<div class="row2">' +
+          '<div class="fld"><label>Platform</label><select id="onPlat"><option>Amazon</option><option>Flipkart</option><option>Meesho</option><option>Website / Direct</option></select></div>' +
+          '<div class="fld"><label>Order ID</label><input id="onId" placeholder="OD-0001"></div>' +
+        '</div>' +
+        '<div class="fld"><label>Product / SKU Name</label><input id="onSku" placeholder="जैसे: Garam Masala 100g"></div>' +
+        '<div class="row2">' +
+          '<div class="fld"><label>Qty</label><input id="onQty" type="number" value="1"></div>' +
+          '<div class="fld"><label>Order Amount (₹)</label><input id="onAmt" type="number" placeholder="0"></div>' +
+        '</div>' +
+        '<button type="button" class="btn-full" onclick="saveOnlineOrder()">✅ Save Online Order</button>' +
+      '</div>' +
+      '<div style="margin-top:10px">' + rows + '</div>'
+    );
+  };
+
+  window.saveOnlineOrder = function(){
+    var sku = (document.getElementById('onSku').value || '').trim();
+    var amt = Number(document.getElementById('onAmt').value) || 0;
+    if (!sku || amt <= 0) { toast('⚠️ Product और Amount डालें'); return; }
+    var list = getOnlineOrders();
+    var id = (document.getElementById('onId').value || '').trim() || nextCode('ONL', list);
+    list.push({
+      id: id, orderId: id,
+      platform: document.getElementById('onPlat').value,
+      sku: sku, item: sku,
+      qty: Number(document.getElementById('onQty').value) || 1,
+      amount: amt, total: amt,
+      date: todayISO(), status: 'Pending', _ts: Date.now(), _src: 'mobile-apk'
+    });
+    setOnlineOrders(list);
+    saveAndPush('🛒 Online Order ' + id + ' सेव & सिंक!');
+    openOnlineSheet();
+  };
+
+  window.cycleOnlineStatus = function(id){
+    var flow = ['Pending', 'Packed', 'Shipped', 'Delivered', 'Returned'];
+    var list = getOnlineOrders();
+    var o = list.find(function(x){ return String(x.id) === String(id); });
+    if (!o) return;
+    var idx = flow.indexOf(o.status || 'Pending');
+    o.status = flow[(idx + 1) % flow.length];
+    o._ts = Date.now();
+    setOnlineOrders(list);
+    saveAndPush('🔄 Status: ' + o.status);
+    openOnlineSheet();
+  };
+
+  window.delOnlineOrder = function(id){
+    if (!confirm('Online Order डिलीट करें?')) return;
+    setOnlineOrders(getOnlineOrders().filter(function(x){ return String(x.id) !== String(id); }));
+    saveAndPush('🗑 Order डिलीट हो गया');
+    openOnlineSheet();
+  };
+
+  /* === 2. MASALA STUDIO (Batches, Recipes & Pisai) === */
+  function getMasalaBatches(){
+    try {
+      var raw = state.rawMap['mahaMasalaBatches_v1'] || state.rawMap['erpC5_masala-batches'];
+      var arr = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) { return []; }
+  }
+  function setMasalaBatches(arr){
+    var s = JSON.stringify(arr || []);
+    state.rawMap['mahaMasalaBatches_v1'] = s;
+    state.rawMap['erpC5_masala-batches'] = s;
+    saveLocalCache();
+  }
+
+  window.openMasalaSheet = function(){
+    var list = getMasalaBatches();
+    var totKg = list.reduce(function(a,b){ return a + (Number(b.outputKg || b.qty)||0); }, 0);
+    var totCost = list.reduce(function(a,b){ return a + (Number(b.totalCost || b.cost)||0); }, 0);
+
+    var rows = list.slice().reverse().slice(0, 18).map(function(b){
+      var perKg = Number(b.outputKg) > 0 ? (Number(b.totalCost||0) / Number(b.outputKg)) : 0;
+      return '<div class="list-item" style="padding:10px">' +
+        '<div class="li-top">' +
+          '<div><div class="li-title">🌶️ ' + esc(b.name || 'Masala Batch') + '</div>' +
+          '<div class="li-sub">' + esc(b.batchNo || b.id) + ' • ' + esc(b.date || '') + ' • Cost/Kg: ' + inr(perKg) + '</div></div>' +
+          '<div style="text-align:right"><div class="li-amt">' + (b.outputKg || 0) + ' KG</div><span class="badge grn">' + inr(b.totalCost || 0) + '</span></div>' +
+        '</div>' +
+        '<div class="li-acts"><button class="chip-btn del" onclick="delMasalaBatch(\'' + esc(b.id) + '\')">🗑 Delete</button></div>' +
+      '</div>';
+    }).join('') || '<div class="empty">अभी कोई मसाला बैच एंट्री नहीं है — नीचे से नया बैच दर्ज करें!</div>';
+
+    openSheet('🌶️ Masala Studio — Production & Costing',
+      '<div class="kpi2" style="margin-bottom:10px">' +
+        '<div class="kpi-box grn"><small>कुल प्रोडक्शन</small><b>' + totKg.toFixed(1) + ' KG</b><span>' + list.length + ' Batches</span></div>' +
+        '<div class="kpi-box amb"><small>कुल बैच कॉस्ट</small><b>' + inr(totCost) + '</b><span>Avg: ' + inr(totKg > 0 ? totCost/totKg : 0) + '/KG</span></div>' +
+      '</div>' +
+      '<div class="line-row">' +
+        '<div style="font-weight:800;font-size:12.5px;margin-bottom:6px;color:#b91c1c">＋ नया मसाला बैच प्रोडक्शन</div>' +
+        '<div class="fld"><label>मसाला / प्रोडक्ट का नाम *</label><input id="msName" placeholder="जैसे: तीखा कटोरी मसाला / हल्दी पाउडर"></div>' +
+        '<div class="row2">' +
+          '<div class="fld"><label>Output (KG)</label><input id="msKg" type="number" placeholder="50"></div>' +
+          '<div class="fld"><label>Total Batch Cost (₹)</label><input id="msCost" type="number" placeholder="0"></div>' +
+        '</div>' +
+        '<div class="fld"><label>Expiry / Best Before (Optional)</label><input id="msExp" type="date"></div>' +
+        '<button type="button" class="btn-full" style="background:#b91c1c" onclick="saveMasalaBatch()">✅ Save Masala Batch</button>' +
+      '</div>' +
+      '<div style="margin-top:10px">' + rows + '</div>'
+    );
+  };
+
+  window.saveMasalaBatch = function(){
+    var name = (document.getElementById('msName').value || '').trim();
+    var kg = Number(document.getElementById('msKg').value) || 0;
+    var cost = Number(document.getElementById('msCost').value) || 0;
+    if (!name || kg <= 0) { toast('⚠️ मसाला नाम और KG डालें'); return; }
+    var list = getMasalaBatches();
+    var id = nextCode('BTH', list);
+    list.push({
+      id: id, batchNo: id, name: name, outputKg: kg, qty: kg,
+      totalCost: cost, cost: cost, date: todayISO(),
+      expiry: document.getElementById('msExp').value || '',
+      _ts: Date.now(), _src: 'mobile-apk'
+    });
+    setMasalaBatches(list);
+    saveAndPush('🌶️ Batch ' + id + ' सेव & सिंक!');
+    openMasalaSheet();
+  };
+
+  window.delMasalaBatch = function(id){
+    if (!confirm('यह बैच डिलीट करें?')) return;
+    setMasalaBatches(getMasalaBatches().filter(function(x){ return String(x.id) !== String(id); }));
+    saveAndPush('🗑 Batch डिलीट हो गया');
+    openMasalaSheet();
+  };
+
+  /* === 3. GST & E-WAY BILL CENTER (GSTR-1 + ITC 2B + NIC E-Way JSON) === */
+  function dlBlob(filename, content, mime){
+    var blob = new Blob([content], { type: mime || 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); }, 400);
+  }
+
+  window.openGstEwaySheet = function(){
+    var sales = getList('acc-invoices');
+    var purs  = getList('purchase-invoices');
+    var outTaxable = 0, outGst = 0, inTaxable = 0, inGst = 0;
+    sales.forEach(function(r){
+      var t = amtOf(r);
+      var g = Number(r.gstAmt != null ? r.gstAmt : (r.gst ? (t - t / (1 + Number(r.gst)/100)) : 0));
+      outGst += g; outTaxable += (t - g);
+    });
+    purs.forEach(function(r){
+      var t = amtOf(r);
+      var g = Number(r.gstAmt != null ? r.gstAmt : (r.gst ? (t - t / (1 + Number(r.gst)/100)) : 0));
+      inGst += g; inTaxable += (t - g);
+    });
+    var netGst = Math.max(0, outGst - inGst);
+    var ewayEligible = sales.filter(function(r){ return amtOf(r) >= 50000; });
+
+    openSheet('🧾 GST & E-Way Bill Center',
+      '<div class="kpi2" style="margin-bottom:10px">' +
+        '<div class="kpi-box grn"><small>GSTR-1 Output GST</small><b>' + inr(outGst) + '</b><span>Taxable: ' + inr(outTaxable) + '</span></div>' +
+        '<div class="kpi-box ind"><small>GSTR-2B Input ITC</small><b>' + inr(inGst) + '</b><span>Purchase: ' + inr(inTaxable) + '</span></div>' +
+        '<div class="kpi-box amb"><small>CGST / SGST (50/50)</small><b>' + inr(outGst/2) + '</b><span>Each CGST & SGST</span></div>' +
+        '<div class="kpi-box red"><small>Net GST Payable</small><b>' + inr(netGst) + '</b><span>' + ewayEligible.length + ' E-Way Bills (≥₹50k)</span></div>' +
+      '</div>' +
+      '<div style="display:grid;gap:8px">' +
+        '<button type="button" class="btn-full" onclick="exportMobEwayJson()">🚚 Download NIC E-Way Bill JSON</button>' +
+        '<button type="button" class="btn-full" style="background:#4338ca" onclick="exportMobGstr1Csv()">📊 Download GSTR-1 CSV (Excel)</button>' +
+        '<button type="button" class="btn-full" style="background:#0f172a" onclick="exportMobGstr1Json()">📄 Download GSTR-1 Portal JSON</button>' +
+      '</div>' +
+      '<div style="margin-top:10px;font-size:11.5px;color:#475569;line-height:1.5">' +
+        '💡 डाउनलोड की गई <b>E-Way Bill JSON</b> को सीधे <b>ewaybillgst.gov.in → Bulk Generation</b> पर अपलोड करें और <b>GSTR-1 JSON</b> को GST Portal पर।' +
+      '</div>'
+    );
+  };
+
+  window.exportMobEwayJson = function(){
+    var comp = activeCompany();
+    var sales = getList('acc-invoices');
+    if (!sales.length) { toast('⚠️ अभी कोई Sale Invoice नहीं है'); return; }
+    var billList = sales.map(function(r){
+      var tot = amtOf(r);
+      var g = Number(r.gstAmt || 0);
+      return {
+        supplyType: 'O', subSupplyType: 1, docType: 'INV',
+        docNo: r.no || r.id, docDate: String(r.date || todayISO()).split('-').reverse().join('/'),
+        fromGstin: comp.gstin || '09GXMPS2481E1ZX', fromTrdName: comp.name,
+        toTrdName: r.customer || r.party || 'Customer',
+        totalValue: Math.round((tot - g) * 100) / 100,
+        cgstValue: Math.round((g / 2) * 100) / 100,
+        sgstValue: Math.round((g / 2) * 100) / 100,
+        totInvValue: Math.round(tot * 100) / 100,
+        transMode: '1', transDistance: '50'
+      };
+    });
+    dlBlob('MahaERP_EWayBill_' + todayISO() + '.json', JSON.stringify({ version: '1.0.0421', billLists: billList }, null, 2), 'application/json');
+    toast('🚚 E-Way Bill JSON डाउनलोड हो गई!');
+  };
+
+  window.exportMobGstr1Csv = function(){
+    var sales = getList('acc-invoices');
+    if (!sales.length) { toast('⚠️ अभी कोई Sale Invoice नहीं है'); return; }
+    var lines = ['InvoiceNo,Date,Customer,Item,Taxable,GST_Amt,Total'];
+    sales.forEach(function(r){
+      var tot = amtOf(r), g = Number(r.gstAmt || 0);
+      lines.push([r.no||r.id, r.date||'', '"' + String(r.customer||r.party||'').replace(/"/g,'') + '"', '"' + String(r.item||'').replace(/"/g,'') + '"', (tot-g).toFixed(2), g.toFixed(2), tot.toFixed(2)].join(','));
+    });
+    dlBlob('MahaERP_GSTR1_' + todayISO() + '.csv', lines.join('\n'), 'text/csv');
+    toast('📊 GSTR-1 CSV डाउनलोड हो गई!');
+  };
+
+  window.exportMobGstr1Json = function(){
+    var comp = activeCompany();
+    var sales = getList('acc-invoices');
+    if (!sales.length) { toast('⚠️ अभी कोई Sale Invoice नहीं है'); return; }
+    var out = {
+      gstin: comp.gstin || '09GXMPS2481E1ZX',
+      fp: todayISO().slice(5,7) + todayISO().slice(0,4),
+      invoices: sales.map(function(r){ return { inum: r.no||r.id, idt: r.date||'', party: r.customer||r.party||'', val: amtOf(r), gst: Number(r.gstAmt||0) }; })
+    };
+    dlBlob('MahaERP_GSTR1_' + todayISO() + '.json', JSON.stringify(out, null, 2), 'application/json');
+    toast('📄 GSTR-1 JSON डाउनलोड हो गई!');
+  };
+
+  // Boot
+  loadLocalCache();
+  renderAll();
+  syncNow(false);
+  setInterval(function(){ syncNow(false); }, 30000);
+})();
+</script>
+</body>
+</html>
